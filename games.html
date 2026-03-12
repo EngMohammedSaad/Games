@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eto Games Hub | Professional Library</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #bc13fe; 
+            --secondary: #00d2ff;
+            --bg-dark: #0a0a0f;
+            --card-bg: #15151e;
+            --text-main: #ffffff;
+            --text-gray: #b3b3b3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+            /* رجعنا الماوس الطبيعي */
+        }
+
+        /* --- Navigation --- */
+        nav {
+            padding: 20px 5%;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(188, 19, 254, 0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-family: 'Orbitron', sans-serif; color: var(--primary); font-size: 1.8em; text-decoration: none; font-weight: bold; letter-spacing: 2px; }
+        
+        .auth-controls { display: flex; gap: 15px; align-items: center; }
+        .btn-nav {
+            background: transparent; border: 1px solid var(--secondary); color: var(--secondary);
+            padding: 8px 20px; border-radius: 8px; font-weight: 500; transition: all 0.3s ease; cursor: pointer;
+        }
+        .btn-nav:hover { background: var(--secondary); color: #000; box-shadow: 0 0 15px var(--secondary); }
+        .btn-rules { border-color: var(--text-gray); color: var(--text-gray); }
+        .btn-rules:hover { background: var(--text-gray); color: #000; box-shadow: 0 0 15px var(--text-gray); }
+        .user-greeting { color: var(--text-gray); font-size: 0.9em; display: none; }
+
+        /* --- Sections & Cards --- */
+        .container { width: 90%; max-width: 1200px; margin: auto; padding: 60px 0; }
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 2em; margin-bottom: 30px; color: var(--text-main); border-left: 4px solid var(--primary); padding-left: 15px; }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .game-card {
+            background: var(--card-bg); border-radius: 15px; border: 1px solid #2a2a35;
+            overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative;
+        }
+        .game-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(188, 19, 254, 0.2); }
+        
+        .card-img { height: 180px; background: linear-gradient(135deg, #232332, #0a0a0f); display: flex; align-items: center; justify-content: center; font-size: 3.5em; color: var(--primary); }
+        .card-body { padding: 25px; }
+        .card-body h3 { font-family: 'Orbitron', sans-serif; margin: 0 0 10px; color: var(--text-main); font-size: 1.3em; }
+        .card-body p { color: var(--text-gray); font-size: 0.9em; line-height: 1.6; margin-bottom: 20px; }
+
+        /* --- Buttons --- */
+        .btn-action {
+            display: inline-block; width: 100%; text-align: center; padding: 12px;
+            background: var(--primary); color: #fff; text-decoration: none; font-weight: 500;
+            border-radius: 8px; transition: all 0.3s ease; cursor: pointer; border: none; font-family: 'Poppins', sans-serif;
+        }
+        .btn-action:hover { background: #d030ff; box-shadow: 0 0 15px rgba(188, 19, 254, 0.6); }
+        
+        .btn-google { background: #ffffff; color: #000; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+        .btn-google:hover { background: #f1f1f1; }
+        
+        .btn-facebook { background: #1877F2; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .btn-facebook:hover { background: #166fe5; box-shadow: 0 0 15px rgba(24, 119, 242, 0.5); }
+
+        /* --- Admin Panel --- */
+        #admin-panel { display: none; background: linear-gradient(135deg, #15151e, #0a0a0f); padding: 30px; border-radius: 15px; border: 1px solid var(--secondary); margin-bottom: 50px; text-align: center; }
+
+        /* --- Modals (Login & Rules) --- */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 10001; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--card-bg); padding: 40px; border-radius: 15px; border: 1px solid rgba(188, 19, 254, 0.5); width: 90%; max-width: 400px; text-align: center; box-shadow: 0 15px 50px rgba(0,0,0,0.5); position: relative; }
+        .modal-content input { width: 100%; padding: 12px 15px; margin-bottom: 15px; background: #0a0a0f; border: 1px solid #333; color: #fff; border-radius: 8px; box-sizing: border-box; font-family: 'Poppins', sans-serif; outline: none; transition: border 0.3s; }
+        .modal-content input:focus { border-color: var(--secondary); }
+        .divider { margin: 15px 0; color: var(--text-gray); font-size: 0.8em; display: flex; align-items: center; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #333; margin: 0 10px; }
+        
+        .rules-list { text-align: left; color: var(--text-gray); font-size: 0.9em; line-height: 1.8; margin-bottom: 20px; }
+        .rules-list li { margin-bottom: 10px; }
+
+        /* --- Global Chat Widget --- */
+        #chat-widget {
+            position: fixed; bottom: 20px; right: 20px; width: 300px; height: 400px;
+            background: var(--card-bg); border: 1px solid var(--primary); border-radius: 15px;
+            display: none; flex-direction: column; z-index: 9999; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        .chat-header { background: var(--primary); color: white; padding: 10px 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.85em; }
+        .msg { background: #2a2a35; padding: 8px 12px; border-radius: 10px; width: fit-content; max-width: 85%; }
+        .msg strong { color: var(--secondary); display: block; margin-bottom: 3px; font-size: 0.9em; }
+        .chat-input-area { display: flex; padding: 10px; background: #0a0a0f; border-top: 1px solid #333; }
+        .chat-input-area input { flex: 1; padding: 8px; border-radius: 5px; border: 1px solid #333; background: #15151e; color: white; outline: none; }
+        .chat-input-area button { background: var(--primary); color: white; border: none; padding: 8px 15px; margin-left: 5px; border-radius: 5px; cursor: pointer; }
+        
+        #chat-toggle-btn {
+            position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white;
+            border: none; border-radius: 50%; width: 60px; height: 60px; font-size: 1.5em;
+            cursor: pointer; z-index: 9998; display: none; box-shadow: 0 5px 15px rgba(188, 19, 254, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">ETO GAMES</a>
+        <div class="auth-controls">
+            <button class="btn-nav btn-rules" onclick="toggleRules()"><i class="fas fa-book"></i> Rules</button>
+            <span id="user-greeting" class="user-greeting">Welcome!</span>
+            <button class="btn-nav" id="loginBtn" onclick="toggleModal()">Login / Sign Up</button>
+            <button class="btn-nav" id="logoutBtn" onclick="handleLogout()" style="display:none; border-color: #ff4b4b; color: #ff4b4b;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="admin-panel" data-aos="fade-down">
+            <h2 style="color: var(--secondary); margin-top: 0;"><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
+            <p style="color: var(--text-gray); margin-bottom: 20px;">Manage your games library and platform settings.</p>
+            <button class="btn-action" style="width: auto; padding: 10px 30px;">+ Add New Game</button>
+        </div>
+
+        <header style="text-align: center; margin-bottom: 70px;">
+            <h1 data-aos="zoom-in" style="font-size: 3em; margin-bottom: 10px; letter-spacing: 2px;">GAMING LIBRARY</h1>
+            <p data-aos="fade-up" style="color: var(--text-gray); font-size: 1.1em; max-width: 600px; margin: auto;">
+                Explore our curated collection of personal projects and retro classics. Sign in to download and play.
+            </p>
+        </header>
+
+        <h2 class="section-title" data-aos="fade-right">Featured Projects</h2>
+        <div class="games-grid">
+            <div class="game-card" data-aos="fade-up">
+                <div class="card-img"><i class="fas fa-ghost"></i></div>
+                <div class="card-body">
+                    <h3>Eto Survival Pro</h3>
+                    <p>An immersive horror-survival experience featuring realistic mechanics and dynamic environments.</p>
+                    <button class="btn-action">Download Game</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" data-aos="fade-right" style="margin-top: 60px;">Retro Classics</h2>
+        <div class="games-grid">
+            <div class="game-card" data-aos="fade-up">
+                <div class="card-img" style="color: var(--secondary);"><i class="fas fa-gamepad"></i></div>
+                <div class="card-body">
+                    <h3>GTA Vice City</h3>
+                    <p>The original legend, fully optimized for modern systems with widescreen support included.</p>
+                    <button class="btn-action" style="background: var(--secondary); color: #000;">Download Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="chat-toggle-btn" onclick="toggleChat()"><i class="fas fa-comments"></i></button>
+
+    <div id="chat-widget">
+        <div class="chat-header">
+            <span>Global Chat</span>
+            <i class="fas fa-times" style="cursor: pointer;" onclick="toggleChat()"></i>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            </div>
+        <form class="chat-input-area" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Type a message..." required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2 style="color: var(--text-main); font-family: 'Orbitron', sans-serif; margin-top: 0;">Welcome Back</h2>
+            <p style="color: var(--text-gray); font-size: 0.9em; margin-bottom: 20px;">Sign in to access games and chat.</p>
+            
+            <button class="btn-action btn-google" onclick="loginWithGoogle()">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20" alt="Google"> Continue with Google
+            </button>
+            
+            <button class="btn-action btn-facebook" onclick="loginWithFacebook()">
+                <i class="fab fa-facebook-f"></i> Continue with Facebook
+            </button>
+            
+            <div class="divider">OR</div>
+
+            <form id="authForm">
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn-action">Sign In</button>
+                <button type="button" onclick="toggleModal()" style="background:none; border:none; color:var(--text-gray); width:100%; margin-top:15px; cursor: pointer; font-family: 'Poppins', sans-serif;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="rulesModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h2 style="color: var(--secondary); font-family: 'Orbitron', sans-serif; margin-top: 0;"><i class="fas fa-scroll"></i> Community Rules</h2>
+            <ul class="rules-list">
+                <li><strong style="color: #fff;">1. Be Respectful:</strong> No toxicity, insults, or hate speech in the global chat.</li>
+                <li><strong style="color: #fff;">2. No Spamming:</strong> Please avoid spamming messages or links in the chat.</li>
+                <li><strong style="color: #fff;">3. Keep it Safe:</strong> Do not share personal information (passwords, addresses).</li>
+                <li><strong style="color: #fff;">4. Admin Rights:</strong> Admins reserve the right to ban users who violate these rules.</li>
+            </ul>
+            <button class="btn-action" onclick="toggleRules()">I Understand</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // --- Initialize Animations ---
+        AOS.init({ duration: 800, once: true });
+
+        // --- Firebase Config ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC9DeUPmzRsHMnGoH484uWYVyFV5I8LzZQ",
+            authDomain: "etogames0001.firebaseapp.com",
+            projectId: "etogames0001",
+            storageBucket: "etogames0001.firebasestorage.app",
+            messagingSenderId: "507152445932",
+            appId: "1:507152445932:web:3594afa62077580ad590c9"
+        };
+        firebase.initializeApp(firebaseConfig);
+        
+        const db = firebase.firestore();
+
+        // --- Auth Logic ---
+        const ADMIN_EMAIL = "admin@eto.com"; // إيميل الأدمن
+        const authForm = document.getElementById('authForm');
+        const googleProvider = new firebase.auth.GoogleAuthProvider();
+        const facebookProvider = new firebase.auth.FacebookAuthProvider();
+        
+        let currentUser = null;
+
+        authForm.onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            firebase.auth().signInWithEmailAndPassword(email, password)
+                .then(() => toggleModal())
+                .catch(err => {
+                    if(err.code === 'auth/user-not-found') {
+                        firebase.auth().createUserWithEmailAndPassword(email, password)
+                        .then(() => toggleModal()).catch(err2 => alert("Error: " + err2.message));
+                    } else { alert("Error: " + err.message); }
+                });
+        };
+
+        function loginWithGoogle() {
+            firebase.auth().signInWithPopup(googleProvider)
+                .then(() => toggleModal()).catch(err => alert("Error: " + err.message));
+        }
+
+        function loginWithFacebook() {
+            firebase.auth().signInWithPopup(facebookProvider)
+                .then(() => toggleModal()).catch(err => alert("Error: " + err.message));
+        }
+
+        function handleLogout() { firebase.auth().signOut(); }
+        function toggleModal() { document.getElementById('loginModal').classList.toggle('active'); }
+        function toggleRules() { document.getElementById('rulesModal').classList.toggle('active'); }
+        
+        // Chat Toggle
+        function toggleChat() {
+            const chatWidget = document.getElementById('chat-widget');
+            const toggleBtn = document.getElementById('chat-toggle-btn');
+            if(chatWidget.style.display === 'flex') {
+                chatWidget.style.display = 'none';
+                toggleBtn.style.display = 'block';
+            } else {
+                chatWidget.style.display = 'flex';
+                toggleBtn.style.display = 'none';
+            }
+        }
+
+        // Auth State Listener
+        firebase.auth().onAuthStateChanged(user => {
+            currentUser = user;
+            const adminPanel = document.getElementById('admin-panel');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const greeting = document.getElementById('user-greeting');
+            const chatToggleBtn = document.getElementById('chat-toggle-btn');
+            const chatWidget = document.getElementById('chat-widget');
+
+            if (user) {
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                greeting.style.display = 'inline';
+                chatToggleBtn.style.display = 'block'; // اظهر الشات لو مسجل دخول
+                
+                const displayName = user.displayName || user.email.split('@')[0];
+                greeting.innerHTML = `Hi, <span style="color:var(--secondary)">${displayName}</span>`;
+
+                adminPanel.style.display = (user.email === ADMIN_EMAIL) ? 'block' : 'none';
+                
+                // حمل رسايل الشات
+                loadChatMessages();
+            } else {
+                adminPanel.style.display = 'none';
+                loginBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                greeting.style.display = 'none';
+                chatToggleBtn.style.display = 'none'; // خفي الشات
+                chatWidget.style.display = 'none';
+            }
+        });
+
+        // --- Global Chat Logic ---
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        chatForm.onsubmit = (e) => {
+            e.preventDefault();
+            if(!currentUser) return;
+            const text = chatInput.value.trim();
+            if(text === '') return;
+
+            const name = currentUser.displayName || currentUser.email.split('@')[0];
+            
+            db.collection('global_chat').add({
+                text: text,
+                name: name,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                chatInput.value = '';
+            }).catch(err => console.error("Error sending message: ", err));
+        };
+
+        function loadChatMessages() {
+            db.collection('global_chat').orderBy('timestamp', 'asc').limit(50)
+            .onSnapshot(snapshot => {
+                chatMessages.innerHTML = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = 'msg';
+                    msgDiv.innerHTML = `<strong>${data.name}</strong> ${data.text}`;
+                    chatMessages.appendChild(msgDiv);
+                });
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll to bottom
+            });
+        }
+    </script>
+</body>
+</html>
